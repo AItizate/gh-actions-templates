@@ -9,6 +9,34 @@ Breaking changes only happen on major version bumps.
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-06
+
+Cross-platform builds for the generic template. Backward-compatible for
+consumers pinned to `@v1`.
+
+### Added
+
+- `build-push-generic-template.yml` — new optional inputs:
+    - `platforms` (default: `''`) — build for one target platform, e.g.
+      `linux/arm64`. Empty keeps the native build on the runner
+      (`linux/amd64`), so existing consumers see no change. The image is
+      still built, scanned with Trivy and only then pushed. The pushed
+      tag is a single-platform image.
+    - `setup_qemu` (default: `false`) — set up QEMU before the build.
+      Needed only when the target stage `RUN`s commands on a non-native
+      platform. A Dockerfile that cross-compiles on `$BUILDPLATFORM` and
+      only `COPY`s into the final stage does not need it.
+
+### Notes
+
+- `platforms` accepts **one** platform. The scan runs on a local image,
+  and Docker cannot load a multi-platform build into its local store
+  (`docker exporter does not currently support exporting manifest
+  lists`). A list fails the job before the build. To publish several
+  platforms, call the template once per platform with its own
+  `image_tag`. Scanning each platform and pushing a manifest list can
+  come later, when a consumer needs it.
+
 ## [1.1.0] — 2026-05-24
 
 Security + automation pass. Four template changes, all backward-compatible
@@ -67,6 +95,7 @@ changes from the last private commit.
 - `CODEOWNERS` — review ownership.
 - README rewrite documenting tag-pinning convention and contribution model.
 
-[Unreleased]: https://github.com/AItizate/gh-actions-templates/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/AItizate/gh-actions-templates/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/AItizate/gh-actions-templates/releases/tag/v1.2.0
 [1.1.0]: https://github.com/AItizate/gh-actions-templates/releases/tag/v1.1.0
 [1.0.0]: https://github.com/AItizate/gh-actions-templates/releases/tag/v1.0.0

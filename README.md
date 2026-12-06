@@ -70,7 +70,7 @@ jobs:
 
 | Template | Use it for | Source |
 |----------|------------|--------|
-| `build-push-generic-template.yml` | Build + **Trivy scan** + push to any generic Docker registry (since v1.1) | [.yml](.github/workflows/build-push-generic-template.yml) |
+| `build-push-generic-template.yml` | Build + **Trivy scan** + push to any generic Docker registry (since v1.1). One non-native platform, e.g. `linux/arm64` (since v1.2) | [.yml](.github/workflows/build-push-generic-template.yml) |
 | `build-push-template.yml` | Build + push to AWS ECR | [.yml](.github/workflows/build-push-template.yml) |
 | `build-push-ecr-template.yml` | Build + push to AWS ECR (alternate IAM flow) | [.yml](.github/workflows/build-push-ecr-template.yml) |
 | `pr-validation-template.yml` | Conventional Commits validation on PRs (sticky comment + optional blocking) (since v1.1) | [.yml](.github/workflows/pr-validation-template.yml) |
@@ -79,6 +79,21 @@ jobs:
 | `deploy-template.yml` | `kubectl set image` on EKS (legacy — prefer GitOps) | [.yml](.github/workflows/deploy-template.yml) |
 
 See the [CHANGELOG](CHANGELOG.md) for what's in each release and what's in progress.
+
+### Building for another platform
+
+`build-push-generic-template.yml` builds for the runner platform (`linux/amd64`) by default. Set `platforms` to build for one other platform, for example an arm64 image for a Raspberry Pi:
+
+```yaml
+    with:
+      # ...same inputs as above...
+      platforms: linux/arm64
+```
+
+The flow stays the same: build, scan with Trivy, then push. The pushed tag is a single-platform image, not a multi-platform manifest list.
+
+- **One platform only.** The scan runs on a local image, and Docker cannot load a multi-platform build into its local store. A list such as `linux/amd64,linux/arm64` fails the job before the build. To publish several platforms, call the template once per platform with its own `image_tag`.
+- **QEMU is off by default.** A Dockerfile that cross-compiles in a builder stage on `$BUILDPLATFORM` and only `COPY`s into the final stage needs no emulation. If the final stage `RUN`s commands, set `setup_qemu: true`. Emulated builds are much slower.
 
 ## Conventions
 
